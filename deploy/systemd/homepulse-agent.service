@@ -1,0 +1,79 @@
+# HomePulse agent - systemd unit (primary deployment on Debian).
+#
+# Install (from the repository root, after `cargo build --release --locked` in agent/):
+#   sudo useradd --system --home-dir /var/lib/homepulse --shell /usr/sbin/nologin homepulse
+#   sudo install -m 0755 agent/target/release/homepulse-agent /usr/local/bin/homepulse-agent
+#   sudo install -d -o root -g homepulse -m 0750 /etc/homepulse
+#   sudo install -o root -g homepulse -m 0640 agent/homepulse.example.toml /etc/homepulse/homepulse.toml
+#   sudo install -m 0644 deploy/systemd/homepulse-agent.service /etc/systemd/system/
+#
+# Before starting, edit /etc/homepulse/homepulse.toml:
+#   * [auth]     real tokens (homepulse-agent --gen-token)
+#   * [storage]  path = "/var/lib/homepulse/homepulse.db"
+#   * probes, watched containers and actions that match this server
+#
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now homepulse-agent
+#
+# Remote access: keep the default bind (127.0.0.1:7373) and publish it with
+# HTTPS inside your tailnet only:
+#   sudo tailscale serve --bg 7373
+#
+# SMART (optional). The agent runs `smartctl` directly, not through sudo, and
+# NoNewPrivileges=true blocks sudo anyway, so a sudoers rule will not work.
+# Grant access with a drop-in (`sudo systemctl edit homepulse-agent`):
+#   [Service]
+#   SupplementaryGroups=disk
+#   # SATA disks:
+#   CapabilityBoundingSet=CAP_SYS_RAWIO
+#   AmbientCapabilities=CAP_SYS_RAWIO
+#   # NVMe also needs CAP_SYS_ADMIN (broad, grant it only if you need it); add it
+#   # to both lines and configure the namespace, e.g. /dev/nvme0n1.
+# This has not been validated on real hardware yet.
+
+[Unit]
+Description=HomePulse homelab monitoring agent
+Wants=network-online.target
+After=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=homepulse
+Group=homepulse
+ExecStart=/usr/local/bin/homepulse-agent --config /etc/homepulse/homepulse.toml
+Restart=on-failure
+RestartSec=5
+
+# Creates /var/lib/homepulse, owned by the service user.
+StateDirectory=homepulse
+StateDirectoryMode=0750
+WorkingDirectory=/var/lib/homepulse
+UMask=0077
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+# Filesystems mounted under /home are hidden, so they are not reported.
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/homepulse
+# No capabilities by default (see the SMART note above).
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+# AF_UNIX: systemctl and tailscale. AF_INET*: HTTP, probes and Wake-on-LAN.
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+# PrivateDevices, ProtectClock and DevicePolicy are left unset on purpose: they
+# would block the disk devices that SMART needs.
+
+[Install]
+WantedBy=multi-user.target

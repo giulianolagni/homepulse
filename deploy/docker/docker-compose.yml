@@ -1,0 +1,128 @@
+# HomePulse with Docker Compose (optional, e.g. for Dockge).
+# The primary deployment is systemd: see deploy/systemd/homepulse-agent.service.
+#
+# 1) Create the config next to this file (from the repository root):
+#      cp agent/homepulse.example.toml deploy/docker/homepulse.toml
+#
+#    Generate the two tokens with the image itself (from deploy/docker/):
+#      docker compose build homepulse-agent
+#      docker run --rm homepulse-agent:local --gen-token
+#
+# 2) Change these keys. The example values do NOT work inside a container:
+#      [server]   bind = "0.0.0.0:7373"
+#      [auth]     real tokens. The agent refuses to start on a non-loopback
+#                 address with the CHANGE-ME placeholders.
+#      [storage]  path = "/var/lib/homepulse/homepulse.db"
+#      [docker]   read_url   = "http://docker-socket-proxy-ro:2375"
+#                 action_url = "http://docker-socket-proxy-rw:2375"
+#                 protected_containers = ["caddy", "traefik", "homepulse-agent",
+#                   "docker-socket-proxy-ro", "docker-socket-proxy-rw"]
+#      probes     127.0.0.1 is the container itself. For services on the host use
+#                 host.docker.internal; they must listen on an address reachable
+#                 from the Docker bridge, not only on the host's 127.0.0.1.
+#
+# 3) Make it readable by the container user (UID/GID 10001), not by everyone:
+#      sudo chown root:10001 deploy/docker/homepulse.toml
+#      sudo chmod 640 deploy/docker/homepulse.toml
+#
+# 4) Start, from deploy/docker/:
+#      docker compose up -d --build                     # monitoring only
+#      docker compose --profile actions up -d --build   # plus container restart
+#
+# If the agent runs under systemd, start only the proxies; they are published on
+# loopback, which matches the agent's default URLs:
+#      docker compose up -d docker-socket-proxy-ro
+#      docker compose --profile actions up -d docker-socket-proxy-ro docker-socket-proxy-rw
+#
+# Limits of the containerised agent (systemd has none of these):
+#   * network rates and mounted disks are the container's view, not the host's
+#   * no SMART, systemd units or Tailscale check (keep those collectors off)
+#   * Wake-on-LAN broadcasts do not leave the bridge network
+#
+# Never mount /var/run/docker.sock into homepulse-agent.
+
+name: homepulse
+
+services:
+  # Read-only Docker API. Anything that can reach it can still inspect containers,
+  # including their environment variables, so never expose it beyond loopback.
+  docker-socket-proxy-ro:
+    image: tecnativa/docker-socket-proxy:latest # pin a version for production
+    container_name: docker-socket-proxy-ro
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      INFO: 1
+      POST: 0
+    volumes:
+      # ":ro" does not restrict API calls; the proxy rules above do.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:2375:2375"
+    networks:
+      - docker-ro
+
+  # Write proxy, used only to restart containers. Off unless profile "actions".
+  #
+  # WARNING: CONTAINERS=1 with POST=1 allows more than restarts. It also allows
+  # creating containers, which is equivalent to root on the host. Anything that
+  # reaches port 2376 (any local user) or this network has that power.
+  # Tighter alternative: set CONTAINERS to 0 and keep POST=1 and
+  # ALLOW_RESTARTS=1, which should leave only restart, stop and kill. Check it
+  # against the proxy's README and test it before relying on it.
+  docker-socket-proxy-rw:
+    image: tecnativa/docker-socket-proxy:latest # pin a version for production
+    container_name: docker-socket-proxy-rw
+    profiles: ["actions"]
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      POST: 1
+      ALLOW_RESTARTS: 1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:2376:2375"
+    networks:
+      - docker-rw
+
+  homepulse-agent:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: homepulse-agent:local
+    container_name: homepulse-agent
+    restart: unless-stopped
+    depends_on:
+      - docker-socket-proxy-ro
+    ports:
+      - "127.0.0.1:7373:7373"
+    volumes:
+      - type: bind
+        source: ./homepulse.toml
+        target: /etc/homepulse/homepulse.toml
+        read_only: true
+        bind:
+          # Fail instead of creating a directory when the file is missing.
+          create_host_path: false
+      - homepulse-data:/var/lib/homepulse
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - default
+      - docker-ro
+      - docker-rw
+
+networks:
+  docker-ro:
+  docker-rw:
+
+volumes:
+  homepulse-data:
