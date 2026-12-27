@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HomePulse</string>
+    <string name="tile_description">Saúde do servidor</string>
+    <string name="complication_label">HomePulse</string>
+    <string name="complication_description">HomePulse: %1$s</string>
+
+    <string name="severity_ok">OK</string>
+    <string name="severity_warning">Atenção</string>
+    <string name="severity_critical">Crítico</string>
+
+    <string name="no_data">Sem dados. Abra o app no celular e sincronize.</string>
+    <string name="stale_data">Dados antigos</string>
+    <string name="metric_cpu">CPU</string>
+    <string name="metric_ram">RAM</string>
+    <string name="metric_temp">Temp</string>
+    <string name="metric_disk">Disco</string>
+    <string name="containers_summary">Containers %1$d ▲ %2$d ▼</string>
+    <string name="tailscale_online">Tailscale online</string>
+    <string name="tailscale_offline">Tailscale offline</string>
+
+    <string name="alerts_title">Alertas</string>
+    <string name="alerts_count">Alertas: %1$d</string>
+    <string name="alerts_none">Nenhum alerta ativo.</string>
+    <string name="alert_snoozed">Silenciado</string>
+
+    <string name="actions_title">Ações</string>
+    <string name="actions_hint">Segure 1,5 s para executar</string>
+    <string name="actions_hold">Segure para executar</string>
+    <string name="actions_sending">Enviando…</string>
+    <string name="actions_none">Nenhuma ação disponível.</string>
+
+    <string name="sync">Sincronizar</string>
+    <string name="sync_requested">Sincronização solicitada</string>
+    <string name="phone_unreachable">Celular não conectado</string>
+    <string name="phone_no_reply">Sem resposta do celular</string>
+    <string name="result_success">Concluído</string>
+    <string name="result_failure">Falhou</string>
+
+    <string name="tile_metrics">CPU %1$s · RAM %2$s</string>
+    <string name="tile_temp">Temp %1$s</string>
+    <string name="tile_refresh">Atualizar</string>
+    <string name="tile_no_data">Sem dados</string>
+</resources>
