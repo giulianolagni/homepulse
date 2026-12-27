@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HomePulse</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>HomePulse</h1>
+      <span id="host-name" class="muted"></span>
+      <span id="mock-badge" class="badge" hidden>mock</span>
+    </div>
+    <div class="topbar-right">
+      <span id="severity" class="status"></span>
+      <span id="connection" class="status" role="status"></span>
+      <button id="open-tokens" type="button">Tokens</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="notice" class="notice" hidden></p>
+
+    <section id="cards" class="cards" aria-label="Summary"></section>
+
+    <section class="panel" aria-labelledby="history-title">
+      <div class="panel-head">
+        <h2 id="history-title">History</h2>
+        <div class="panel-tools">
+          <div id="windows" class="segmented" role="group" aria-label="Time window">
+            <button type="button" data-window="1h" aria-pressed="true">1h</button>
+            <button type="button" data-window="24h" aria-pressed="false">24h</button>
+            <button type="button" data-window="7d" aria-pressed="false">7d</button>
+          </div>
+          <button id="toggle-table" type="button" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div id="charts" class="charts"></div>
+      <div id="history-table" class="scroll" hidden></div>
+    </section>
+
+    <div class="columns">
+      <section class="panel" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Alerts</h2>
+        <ul id="active-alerts" class="list"></ul>
+        <details>
+          <summary>Recently resolved</summary>
+          <ul id="recent-alerts" class="list"></ul>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="actions-title">
+        <h2 id="actions-title">Quick actions</h2>
+        <ul id="actions" class="list"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="containers-title">
+        <h2 id="containers-title">Containers</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Name</th><th>State</th><th>Status</th></tr></thead>
+            <tbody id="containers"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="probes-title">
+        <h2 id="probes-title">Probes</h2>
+        <ul id="probes" class="list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="token-dialog">
+    <form id="token-form" method="dialog">
+      <h2>API tokens</h2>
+      <p class="muted">Stored in this browser only. The action token also grants read access.</p>
+      <label>Read token
+        <input id="read-token" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <label>Action token (optional)
+        <input id="action-token" type="password" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="mock-tokens" type="button" hidden>Use mock tokens</button>
+      <div class="dialog-buttons">
+        <button id="clear-tokens" type="button">Forget</button>
+        <button id="cancel-tokens" type="button">Cancel</button>
+        <button value="save" type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <h2>Confirm action</h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-buttons">
+        <button value="cancel" type="submit">Cancel</button>
+        <button value="run" type="submit" class="primary">Run</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
