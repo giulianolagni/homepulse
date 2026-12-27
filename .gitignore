@@ -1,0 +1,43 @@
+# Local agent configuration (the example file stays tracked)
+homepulse.toml
+
+# Databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Signing keys and secrets
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.env
+.env.*
+
+# Build outputs
+target/
+**/target/
+build/
+**/build/
+.gradle/
+**/.gradle/
+
+# IDE
+.idea/
+**/.idea/
+*.iml
+
+# Android artifacts
+captures/
+*.apk
+*.aab
+
+# OS and logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Keep the example configuration
+!agent/homepulse.example.toml
