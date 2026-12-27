@@ -1,0 +1,44 @@
+[package]
+name = "homepulse-agent"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HomePulse homelab monitoring agent with an embedded web UI"
+publish = false
+
+[lib]
+name = "homepulse_agent"
+path = "src/lib.rs"
+
+[[bin]]
+name = "homepulse-agent"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.7"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+futures-util = "0.3"
+mime_guess = "2"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+rust-embed = { version = "8", features = ["debug-embed"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.32"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "time", "sync", "net", "process", "io-util"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+toml = "0.8"
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "limit"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+strip = true

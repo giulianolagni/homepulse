@@ -1,0 +1,170 @@
+# HomePulse agent configuration (example).
+#
+# Copy to `homepulse.toml`, adjust, and run:
+#     homepulse-agent --config homepulse.toml
+# Unknown keys are rejected, so typos never silently disable a setting.
+
+# ---------------------------------------------------------------------------
+# HTTP server
+# ---------------------------------------------------------------------------
+[server]
+# IP:port to listen on. Keep loopback unless you front it with a VPN or a
+# TLS reverse proxy: tokens travel in the Authorization header.
+bind = "127.0.0.1:7373"
+host_name = "homelab"
+# Seconds between metric collections.
+interval_secs = 15
+# Extra browser origins allowed by CORS. The embedded web UI needs none.
+cors_allowed_origins = []
+
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+# Generate real values with:  homepulse-agent --gen-token
+# `read_token` can only read. `action_token` can read, snooze and run actions.
+[auth]
+read_token = "CHANGE-ME-read-token"
+action_token = "CHANGE-ME-action-token"
+
+# ---------------------------------------------------------------------------
+# History storage (SQLite, WAL mode)
+# ---------------------------------------------------------------------------
+[storage]
+path = "homepulse.db"
+# Full-resolution samples.
+raw_retention_hours = 48
+# One-minute rollups, resolved alerts and the action audit log.
+rollup_retention_days = 30
+
+# ---------------------------------------------------------------------------
+# Host collectors. Missing tools or permissions degrade gracefully.
+# ---------------------------------------------------------------------------
+[collectors.thermal]
+# Reads /sys/class/thermal and /sys/class/hwmon (Linux only).
+enabled = true
+
+[collectors.smart]
+# Devices checked with `smartctl -j -H -A <device>` (needs smartmontools and
+# permission to read the device). Empty disables SMART.
+devices = []
+# devices = ["/dev/sda", "/dev/nvme0"]
+interval_secs = 600
+
+[collectors.tailscale]
+# Runs `tailscale status --json`.
+enabled = false
+
+[collectors.systemd]
+# Units checked with `systemctl is-active` (Linux only).
+units = []
+# units = ["ssh.service", "docker.service"]
+
+# ---------------------------------------------------------------------------
+# Docker, through docker-socket-proxy. Never mount docker.sock into the agent.
+# ---------------------------------------------------------------------------
+[docker]
+enabled = true
+# Read-only proxy: allow CONTAINERS=1 and nothing that writes.
+read_url = "http://127.0.0.1:2375"
+# Restart proxy: allow only container restarts.
+action_url = "http://127.0.0.1:2376"
+# These containers can never be restarted or stopped through HomePulse.
+protected_containers = ["caddy", "traefik", "docker-socket-proxy"]
+
+# ---------------------------------------------------------------------------
+# Probes: `http` succeeds on 2xx/3xx, `tcp` on a successful connect.
+# ---------------------------------------------------------------------------
+[[probes]]
+name = "AdGuard"
+kind = "http"
+target = "http://127.0.0.1:3000"
+timeout_ms = 3000
+
+[[probes]]
+name = "SSH"
+kind = "tcp"
+target = "127.0.0.1:22"
+timeout_ms = 2000
+
+# ---------------------------------------------------------------------------
+# Alert rules
+#   for_seconds   how long a condition must hold before the alert fires
+#   cooldown_secs how long after resolving before it may fire again
+# ---------------------------------------------------------------------------
+[alerts.cpu]
+warning = 85.0
+critical = 95.0
+for_seconds = 300
+cooldown_secs = 900
+
+[alerts.ram]
+warning = 85.0
+critical = 95.0
+for_seconds = 300
+cooldown_secs = 900
+
+[alerts.temp]
+warning = 75.0
+critical = 85.0
+for_seconds = 120
+cooldown_secs = 900
+
+[alerts.disk]
+warning = 85.0
+critical = 95.0
+for_seconds = 60
+cooldown_secs = 3600
+
+# Fires immediately (critical) when SMART fails or sectors were reallocated.
+[alerts.smart]
+enabled = true
+cooldown_secs = 3600
+
+[alerts.container_stopped]
+enabled = true
+watch = ["jellyfin"]
+for_seconds = 60
+cooldown_secs = 300
+
+# Applies to probes, systemd units and Tailscale.
+[alerts.probe_offline]
+enabled = true
+for_seconds = 60
+cooldown_secs = 300
+
+# ---------------------------------------------------------------------------
+# Allowlisted quick actions. The only kinds are:
+#   restart_container (target = container name)
+#   wol               (target = name of a [[wol]] entry)
+#   run_probes_now
+# There is no way to run arbitrary commands.
+# ---------------------------------------------------------------------------
+[[actions]]
+id = "restart_media"
+kind = "restart_container"
+label = "Restart Jellyfin"
+target = "jellyfin"
+cooldown_secs = 60
+
+[[actions]]
+id = "wol_desktop"
+kind = "wol"
+label = "Wake desktop"
+target = "desktop"
+cooldown_secs = 30
+
+[[actions]]
+id = "run_probes_now"
+kind = "run_probes_now"
+label = "Run probes now"
+target = "probes"
+cooldown_secs = 10
+
+# ---------------------------------------------------------------------------
+# Wake-on-LAN targets
+# ---------------------------------------------------------------------------
+[[wol]]
+name = "desktop"
+mac = "02:00:00:00:00:01"
+broadcast = "255.255.255.255"
+port = 9
