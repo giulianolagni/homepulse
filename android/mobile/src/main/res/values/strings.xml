@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HomePulse</string>
+
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_alerts">Alertas</string>
+    <string name="nav_actions">Ações</string>
+    <string name="nav_settings">Configurações</string>
+
+    <string name="severity_ok">Tudo certo</string>
+    <string name="severity_warning">Atenção</string>
+    <string name="severity_critical">Crítico</string>
+
+    <string name="action_refresh">Atualizar</string>
+    <string name="action_cancel">Cancelar</string>
+
+    <string name="watch_connected">Relógio conectado: %1$s</string>
+    <string name="watch_disconnected">Nenhum relógio conectado</string>
+    <string name="watch_unavailable">Status do relógio indisponível</string>
+
+    <string name="dashboard_not_configured">Informe o endereço do servidor em Configurações para começar.</string>
+    <string name="dashboard_no_data">Ainda não há dados. Puxe para atualizar.</string>
+    <string name="dashboard_host_uptime">%1$s · ativo há %2$s</string>
+    <string name="dashboard_updated">Atualizado em %1$s</string>
+    <string name="dashboard_mock_mode">Modo de demonstração (mock)</string>
+
+    <string name="metric_cpu">CPU</string>
+    <string name="metric_ram">RAM</string>
+    <string name="metric_temp">Temperatura</string>
+    <string name="metric_disk">Disco</string>
+    <string name="metric_load">Carga %1$.2f · %2$.2f · %3$.2f</string>
+    <string name="metric_ram_detail">%1$.1f de %2$.1f GB</string>
+    <string name="metric_swap">Swap %1$s</string>
+    <string name="metric_network">Rede: ↓ %1$s · ↑ %2$s</string>
+
+    <string name="smart_unavailable">SMART indisponível</string>
+    <string name="smart_healthy">SMART saudável</string>
+    <string name="smart_failing">SMART com falhas</string>
+
+    <string name="history_title">Histórico</string>
+    <string name="history_empty">Sem pontos suficientes para o gráfico.</string>
+    <string name="history_description">Gráfico de %1$s. CPU atual %2$s, RAM atual %3$s.</string>
+
+    <string name="containers_title">Containers</string>
+    <string name="containers_unavailable">Docker indisponível</string>
+    <string name="containers_summary">Em execução: %1$d · Parados: %2$d</string>
+
+    <string name="probes_title">Sondas e Tailscale</string>
+    <string name="tailscale_online">Tailscale online</string>
+    <string name="tailscale_offline">Tailscale offline</string>
+    <string name="probe_ok">OK</string>
+    <string name="probe_failed">Falhou</string>
+    <string name="probe_latency">OK · %1$.0f ms</string>
+
+    <string name="alerts_active">Alertas ativos</string>
+    <string name="alerts_recent">Recentes</string>
+    <string name="alerts_none_active">Nenhum alerta ativo.</string>
+    <string name="alerts_none_recent">Nenhum alerta recente.</string>
+    <string name="alert_resolved_at">Resolvido em %1$s</string>
+    <string name="alert_snoozed">Alerta silenciado por %1$s</string>
+    <string name="alert_snoozed_until">Silenciado até %1$s</string>
+
+    <string name="actions_title">Ações rápidas</string>
+    <string name="actions_none">Nenhuma ação liberada pelo servidor.</string>
+    <string name="actions_target">Alvo: %1$s · intervalo mínimo: %2$d s</string>
+    <string name="actions_run">Executar</string>
+    <string name="actions_confirm_title">Confirmar ação</string>
+    <string name="actions_confirm_text">Executar “%1$s” em %2$s?</string>
+    <string name="actions_confirm">Confirmar</string>
+    <string name="actions_success">Ação concluída</string>
+    <string name="actions_failure">A ação falhou</string>
+
+    <string name="settings_server_url">URL do servidor (HTTPS via Tailscale)</string>
+    <string name="settings_server_url_hint">https://servidor.sua-rede.ts.net</string>
+    <string name="settings_read_token">Token de leitura (read_token)</string>
+    <string name="settings_action_token">Token de ações (action_token)</string>
+    <string name="settings_save">Salvar</string>
+    <string name="settings_saved">Configurações salvas</string>
+    <string name="settings_test">Testar Conexão</string>
+    <string name="settings_testing">Testando…</string>
+    <string name="settings_fill_mock">Preencher Mock Local</string>
+    <string name="settings_mock_title">Testar com o agente em modo mock</string>
+    <string name="settings_mock_instructions">Rode o agente Rust no computador com --mock, conecte o celular por USB e execute:</string>
+    <string name="settings_mock_command" translatable="false">adb reverse tcp:7373 tcp:7373</string>
+    <string name="settings_mock_tokens">Os tokens preenchidos são os padrões do modo --mock. Se o agente usar outros, informe os dele.</string>
+    <string name="settings_privacy">Os tokens ficam criptografados neste celular e nunca são enviados ao relógio.</string>
+    <string name="settings_not_persistent">Armazenamento seguro indisponível: as configurações serão perdidas ao fechar o app.</string>
+
+    <string name="test_success">Servidor %1$s (versão %2$s) · %3$d ms</string>
+    <string name="test_token_ok">Token de leitura válido.</string>
+
+    <string name="error_invalid_url">URL inválida. Use HTTPS (HTTP somente para 127.0.0.1).</string>
+    <string name="error_invalid_token">O token contém caracteres inválidos.</string>
+    <string name="error_unauthorized">Token recusado pelo servidor.</string>
+    <string name="error_http">O servidor respondeu com erro HTTP %1$d.</string>
+    <string name="error_network">Não foi possível acessar o servidor.</string>
+    <string name="error_parse">Resposta do servidor em formato inesperado.</string>
+
+    <string name="notification_channel_name">Alertas críticos</string>
+    <string name="notification_channel_description">Alertas críticos e servidor inacessível</string>
+    <string name="notification_unreachable_title">Servidor inacessível</string>
+    <string name="notification_unreachable_text">Sem resposta há %1$d min.</string>
+
+    <string name="widget_label">HomePulse</string>
+    <string name="widget_description">Resumo da saúde do seu servidor</string>
+    <string name="widget_no_data">Sem dados ainda. Toque para abrir.</string>
+    <string name="widget_cpu_ram">CPU %1$s · RAM %2$s</string>
+    <string name="widget_temp_disk">Temp %1$s · Disco %2$s</string>
+    <string name="widget_alerts">Alertas ativos: %1$d</string>
+    <string name="widget_updated">Atualizado %1$s</string>
+    <string name="widget_stale">Dados antigos · %1$s</string>
+</resources>
