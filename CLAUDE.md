@@ -4,9 +4,10 @@ Homelab monitor: Rust agent with embedded web UI (`agent/`), Android and Wear OS
 
 ## Commands
 
-- Checks before finishing: `bash scripts/check.sh` (Rust agent and Compose invariants).
+- Checks before finishing: `bash scripts/check.sh` (Rust agent and Compose invariants; on Windows, run it from Git Bash).
+- Single agent checks, from `agent/`: `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo test --locked`.
 - Run without a server, config or real side effects: `cd agent && cargo run -- --mock`, then http://127.0.0.1:7373. The mock tokens are in the README.
-- Android, from `android/` (JDK 17, SDK 35): `./gradlew testDebugUnitTest lintDebug`. `check.sh` does not cover it. If you could not run it, say so in the PR, so a green `check.sh` is not taken as proof that Android works.
+- Android, from `android/` (JDK 17, SDK 35): `./gradlew testDebugUnitTest lintDebug` (Windows: `.\gradlew.bat testDebugUnitTest lintDebug`). `check.sh` does not cover it. If you could not run it, say so in the PR, so a green `check.sh` is not taken as proof that Android works.
 
 ## Invariants
 
