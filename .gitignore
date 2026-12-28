@@ -24,6 +24,9 @@ build/
 .gradle/
 **/.gradle/
 
+# Personal Claude Code settings
+.claude/settings.local.json
+
 # IDE
 .idea/
 **/.idea/
