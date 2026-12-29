@@ -64,19 +64,18 @@ services:
 
   # Write proxy, used only to restart containers. Off unless profile "actions".
   #
-  # WARNING: CONTAINERS=1 with POST=1 allows more than restarts. It also allows
-  # creating containers, which is equivalent to root on the host. Anything that
-  # reaches port 2376 (any local user) or this network has that power.
-  # Tighter alternative: set CONTAINERS to 0 and keep POST=1 and
-  # ALLOW_RESTARTS=1, which should leave only restart, stop and kill. Check it
-  # against the proxy's README and test it before relying on it.
+  # CONTAINERS=0 restricts access to container creation and inspection, while
+  # POST=1 and ALLOW_RESTARTS=1 should still allow restart, stop and kill.
+  # Never set CONTAINERS=1 here: with POST=1 it allows creating containers, which
+  # is equivalent to root on the host. This must be verified live against the
+  # deployed docker-socket-proxy version before relying on it.
   docker-socket-proxy-rw:
     image: tecnativa/docker-socket-proxy:latest # pin a version for production
     container_name: docker-socket-proxy-rw
     profiles: ["actions"]
     restart: unless-stopped
     environment:
-      CONTAINERS: 1
+      CONTAINERS: 0
       POST: 1
       ALLOW_RESTARTS: 1
     volumes:
